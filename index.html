@@ -2,8 +2,9 @@
 <html lang="pl">
 <head>
   <!-- UWAGA KRYTYCZNA:
-       Do testów LOKALNYCH (na Twoim komputerze) musi tu być: <base href="/">
-       Przed wrzuceniem na GITHUB PAGES zmień to na: <base href="/PixaForgeWeb/">
+       Do testów LOKALNYCH (na Twoim komputerze) użyj: <base href="/">
+       Na GITHUB PAGES użyj: <base href="/PixaForgeWeb/">
+       (Albo użyj <base href="/"> i buduj przez: flutter build web --base-href /PixaForgeWeb/)
   -->
   <base href="/PixaForgeWeb/">
 
@@ -24,7 +25,18 @@
   <title>PixaForgeWeb</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- DODAJ TĄ LINIJKĘ TUTAJ: -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #040509;
+      overflow: hidden;
+    }
+  </style>
+
+  <!-- 1. Cross-Origin Isolation dla SharedArrayBuffer (wymagane przez SoLoud) -->
   <script src="coi-serviceworker.js"></script>
 
   <!-- 2. Pliki silnika SoLoud -->
@@ -32,7 +44,10 @@
   <script src="assets/packages/flutter_soloud/web/init_module.dart.js" defer></script>
   <script src="assets/packages/flutter_soloud/web/libsoloud.js" defer></script>
 
-  <!-- 3. Skrypt detekcji platformy i systemu -->
+  <!-- 3. Enkoder MP3 w przeglądarce (crossorigin="anonymous" jest wymagane przez coi-serviceworker.js!) -->
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" crossorigin="anonymous" defer></script>
+
+  <!-- 4. Skrypt detekcji platformy i systemu -->
   <script>
     function detectPlatform() {
       const userAgent = navigator.userAgent.toLowerCase();
@@ -64,11 +79,10 @@
       }
     }
 
-    // Uruchomienie skryptu
     detectPlatform();
   </script>
 
-  <!-- 4. Wczytanie generatorów kodu Twojej wersji Fluttera -->
+  <!-- 5. Generator kodu Fluttera -->
   <script>
     (()=>{var _={blink:!0,gecko:!1,webkit:!1,unknown:!1},K=()=>navigator.vendor==="Google Inc."||navigator.userAgent.includes("Edg/")?"blink":navigator.vendor==="Apple Computer, Inc."?"webkit":navigator.vendor===""&&navigator.userAgent.includes("Firefox")?"gecko":"unknown",C=K(),R=()=>typeof ImageDecoder>"u"?!1:C==="blink",B=()=>typeof Intl.v8BreakIterator<"u"&&typeof Intl.Segmenter<"u",z=()=>{let i=[0,97,115,109,1,0,0,0,1,5,1,95,1,120,0];return WebAssembly.validate(new Uint8Array(i))},M=()=>{let i=document.createElement("canvas");return i.width=1,i.height=1,i.getContext("webgl2")!=null?2:i.getContext("webgl")!=null?1:-1},D=()=>window.chrome&&chrome.runtime&&chrome.runtime.id,w={browserEngine:C,hasImageCodecs:R(),hasChromiumBreakIterators:B(),supportsWasmGC:z(),crossOriginIsolated:window.crossOriginIsolated,webGLVersion:M(),isChromeExtension:D()};function c(...i){return new URL(I(...i),document.baseURI).toString()}function I(...i){return i.filter(e=>!!e).map((e,n)=>n===0?S(e):F(S(e))).filter(e=>e.length).join("/")}function F(i){let e=0;for(;e<i.length&&i.charAt(e)==="/";)e++;return i.substring(e)}function S(i){let e=i.length;for(;e>0&&i.charAt(e-1)==="/";)e--;return i.substring(0,e)}function E(i,e){return i.canvasKitBaseUrl?i.canvasKitBaseUrl:e.engineRevision&&!e.useLocalCanvasKit?I("https://www.gstatic.com/flutter-canvaskit",e.engineRevision):"canvaskit"}var v=class{constructor(){this._scriptLoaded=!1}setTrustedTypesPolicy(e){this._ttPolicy=e}async loadEntrypoint(e){let{entrypointUrl:n=c("main.dart.js"),onEntrypointLoaded:t,nonce:r}=e||{};return this._loadJSEntrypoint(n,t,r)}async load(e,n,t,r,a){a??=l=>{l.initializeEngine(t).then(u=>u.runApp())};let{entrypointBaseUrl:s}=t,{entryPointBaseUrl:o}=t;if(!s&&o&&(console.warn("[deprecated] `entryPointBaseUrl` is deprecated and will be removed in a future release. Use `entrypointBaseUrl` instead."),s=o),e.compileTarget==="dart2wasm")return this._loadWasmEntrypoint(e,n,s,a);{let l=e.mainJsPath??"main.dart.js",u=c(s,l);return this._loadJSEntrypoint(u,a,r)}}didCreateEngineInitializer(e){typeof this._didCreateEngineInitializerResolve=="function"&&(this._didCreateEngineInitializerResolve(e),this._didCreateEngineInitializerResolve=null,delete _flutter.loader.didCreateEngineInitializer),typeof this._onEntrypointLoaded=="function"&&this._onEntrypointLoaded(e)}_loadJSEntrypoint(e,n,t){let r=typeof n=="function";if(!this._scriptLoaded){this._scriptLoaded=!0;let a=this._createScriptTag(e,t);if(r)console.debug("Injecting <script> tag. Using callback."),this._onEntrypointLoaded=n,document.head.append(a);else return new Promise((s,o)=>{console.debug("Injecting <script> tag. Using Promises. Use the callback approach instead!"),this._didCreateEngineInitializerResolve=s,a.addEventListener("error",o),document.head.append(a)})}}async _loadWasmEntrypoint(e,n,t,r){if(!this._scriptLoaded){this._scriptLoaded=!0,this._onEntrypointLoaded=r;let{mainWasmPath:a,jsSupportRuntimePath:s}=e,o=c(t,a),l=c(t,s);this._ttPolicy!=null&&(l=this._ttPolicy.createScriptURL(l));let d=(await import(l)).compileStreaming(fetch(o)),p;e.renderer==="skwasm"?p=(async()=>{let h=await n.skwasm;return window._flutter_skwasmInstance=h,{skwasm:h.wasmExports,skwasmWrapper:h,ffi:{memory:h.wasmMemory}}})():p=Promise.resolve({}),await(await(await d).instantiate(await p,{loadDynamicModule:async(h,j)=>{let A=fetch(c(t,h)),L=c(t,j);this._ttPolicy!=null&&(L=this._ttPolicy.createScriptURL(L));let x=import(L);return[await A,await x]}})).invokeMain()}}_createScriptTag(e,n){let t=document.createElement("script");t.type="application/javascript",n&&(t.nonce=n);let r=e;return this._ttPolicy!=null&&(r=this._ttPolicy.createScriptURL(e)),t.src=r,t}};async function T(i,e,n){if(e<0)return i;let t,r=new Promise((a,s)=>{t=setTimeout(()=>{s(new Error(`${n} took more than ${e}ms to resolve. Moving on.`,{cause:T}))},e)});return Promise.race([i,r]).finally(()=>{clearTimeout(t)})}var g=class{setTrustedTypesPolicy(e){this._ttPolicy=e}loadServiceWorker(e){if(!e||!("serviceWorker"in navigator))return Promise.resolve();let n=()=>{console.warn(`Loading the service worker using Flutter bootstrap is deprecated and will stop working in a future release.
 For more details, see: https://github.com/flutter/flutter/issues/156910`)},t=()=>{let{serviceWorkerVersion:r,serviceWorkerUrl:a=c(`flutter_service_worker.js?v=${r}`),timeoutMillis:s=4e3}=e,o=a;this._ttPolicy!=null&&(o=this._ttPolicy.createScriptURL(o));let l=navigator.serviceWorker.register(o).then(u=>this._getNewServiceWorker(u,r)).then(this._waitForServiceWorkerActivation);return T(l,s,"prepareServiceWorker")};return e.serviceWorkerUrl!=null?(n(),t()):navigator.serviceWorker.getRegistration().then(r=>r?t():Promise.resolve())}async _getNewServiceWorker(e,n){if(!e.active&&(e.installing||e.waiting))return console.debug("Installing/Activating first service worker."),e.installing||e.waiting;if(e.active.scriptURL.endsWith(n))return console.debug("Loading from existing service worker."),e.active;{let t=await e.update();return console.debug("Updating service worker."),t.installing||t.waiting||t.active}}async _waitForServiceWorkerActivation(e){if(!e||e.state==="activated")if(e){console.debug("Service worker already active.");return}else throw new Error("Cannot activate a null service worker!");return new Promise((n,t)=>{e.addEventListener("statechange",()=>{e.state==="activated"&&(console.debug("Activated new service worker."),n())})})}};var y=class{constructor(e,n="flutter-js"){let t=e||[/\.js$/,/\.mjs$/];window.trustedTypes&&(this.policy=trustedTypes.createPolicy(n,{createScriptURL:function(r){if(r.startsWith("blob:"))return r;let a=new URL(r,window.location),s=a.pathname.split("/").pop();if(t.some(l=>l.test(s)))return a.toString();console.error("URL rejected by TrustedTypes policy",n,":",r,"(download prevented)")}}))}};var k=i=>{let e=WebAssembly.compileStreaming(fetch(i));return(n,t)=>((async()=>{let r=await e,a=await WebAssembly.instantiate(r,n);t(a,r)})(),{})};var U=(i,e,n,t)=>(window.flutterCanvasKitLoaded=(async()=>{if(window.flutterCanvasKit)return window.flutterCanvasKit;let r=n.hasChromiumBreakIterators&&n.hasImageCodecs;if(!r&&e.canvasKitVariant=="chromium")throw"Chromium CanvasKit variant specifically requested, but unsupported in this browser";let a=r&&e.canvasKitVariant!=="full",s=t;e.canvasKitVariant=="experimentalWebParagraph"?s=c(s,"experimental_webparagraph"):a&&(s=c(s,"chromium"));let o=c(s,"canvaskit.js");i.flutterTT.policy&&(o=i.flutterTT.policy.createScriptURL(o));let l=k(c(s,"canvaskit.wasm")),u=await import(o);return window.flutterCanvasKit=await u.default({instantiateWasm:l}),window.flutterCanvasKit})(),window.flutterCanvasKitLoaded);var W=async(i,e,n,t)=>{let a=!n.hasImageCodecs||!n.hasChromiumBreakIterators?"skwasm_heavy":e.enableWimp?"wimp":"skwasm",s=c(t,`${a}.js`),o=s;i.flutterTT.policy&&(o=i.flutterTT.policy.createScriptURL(o));let l=k(c(t,`${a}.wasm`));return await(await import(o)).default({skwasmSingleThreaded:e.enableWimp||!n.crossOriginIsolated||n.isChromeExtension||e.forceSingleThreadedSkwasm,instantiateWasm:l,locateFile:(d,p)=>d.endsWith(".ww.js")?URL.createObjectURL(new Blob([`
@@ -111,14 +125,116 @@ _flutter.buildConfig = {"engineRevision":"83675ed27633283e7fc296c8bca22e841224c0
 </head>
 
 <body>
-<!-- 5. Uruchomienie aplikacji Flutter -->
+<!-- 6. Mostek eksportu MP3 / WAV dla MusicExporterService -->
+<script>
+  window.pixaForgeExportWebAudio = async function (fileName, formatExt, wavBytes, bitrateKbps) {
+    try {
+      let blob;
+      let downloadName = fileName || ("PIXAFORGE_MASTER." + formatExt);
+
+      if (formatExt === "mp3") {
+        if (typeof lamejs === "undefined") {
+          return "NO_LAMEJS";
+        }
+
+        const view = new DataView(wavBytes.buffer, wavBytes.byteOffset, wavBytes.byteLength);
+        let channels = 2;
+        let sampleRate = 44100;
+        let dataOffset = 44;
+        let dataSize = wavBytes.byteLength - 44;
+
+        // Bezpieczne odczytanie chunków fmt i data z nagłówka WAV
+        let offset = 12;
+        while (offset + 8 <= wavBytes.byteLength) {
+          const id = String.fromCharCode(
+            wavBytes[offset],
+            wavBytes[offset + 1],
+            wavBytes[offset + 2],
+            wavBytes[offset + 3]
+          );
+          const size = view.getUint32(offset + 4, true);
+          const start = offset + 8;
+
+          if (id === "fmt " && start + 16 <= wavBytes.byteLength) {
+            channels = Math.max(1, view.getUint16(start + 2, true));
+            sampleRate = view.getUint32(start + 4, true) || 44100;
+          } else if (id === "data") {
+            dataOffset = start;
+            dataSize = Math.min(size, wavBytes.byteLength - start);
+            break;
+          }
+          offset = start + size + (size % 2);
+        }
+
+        const frames = Math.floor(dataSize / (channels * 2));
+        const left = new Int16Array(frames);
+        const right = new Int16Array(frames);
+
+        for (let i = 0; i < frames; i++) {
+          const pos = dataOffset + i * channels * 2;
+          left[i] = view.getInt16(pos, true);
+          right[i] = channels > 1 ? view.getInt16(pos + 2, true) : left[i];
+        }
+
+        const mp3Encoder = new lamejs.Mp3Encoder(2, sampleRate, bitrateKbps || 192);
+        const mp3Chunks = [];
+        const blockSize = 1152;
+        let blocksDone = 0;
+
+        for (let i = 0; i < frames; i += blockSize) {
+          const lChunk = left.subarray(i, i + blockSize);
+          const rChunk = right.subarray(i, i + blockSize);
+          const encoded = mp3Encoder.encodeBuffer(lChunk, rChunk);
+          if (encoded.length > 0) {
+            mp3Chunks.push(new Uint8Array(encoded));
+          }
+          blocksDone++;
+          // Zapobiega zawieszaniu karty przeglądarki przy dłuższych utworach
+          if (blocksDone % 40 === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        }
+
+        const flushed = mp3Encoder.flush();
+        if (flushed.length > 0) {
+          mp3Chunks.push(new Uint8Array(flushed));
+        }
+
+        blob = new Blob(mp3Chunks, { type: "audio/mpeg" });
+        if (!downloadName.toLowerCase().endsWith(".mp3")) {
+          downloadName = downloadName.replace(/\.[^.]+$/, "") + ".mp3";
+        }
+      } else {
+        blob = new Blob([wavBytes], { type: "audio/wav" });
+        if (!downloadName.toLowerCase().endsWith(".wav")) {
+          downloadName = downloadName.replace(/\.[^.]+$/, "") + ".wav";
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      return formatExt === "mp3" ? "OK_MP3" : "OK_WAV";
+    } catch (e) {
+      console.error("PixaForge Web MP3 Export Error:", e);
+      return "ERROR:" + e;
+    }
+  };
+</script>
+
+<!-- 7. Uruchomienie aplikacji Flutter -->
 <script>
   const useCanvasKit = true;
   const config = {
     renderer: useCanvasKit ? "canvaskit" : "skwasm",
   };
 
-  // Wstrzyknięcie głównego kodu (main.dart.js)
   _flutter.loader.load({
     config: config,
   });
